@@ -1,0 +1,23 @@
+  const [saving, setSaving] = useState(false);
+
+  const handleSave = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      if (cart.length === 0) {
+        if (currentOrder && currentOrder.id) {
+          if (window.confirm('Deseja liberar a mesa e cancelar os pedidos dela?')) {
+            await releaseTable(table.id);
+            onClose();
+          }
+        } else {
+          onClose();
+        }
+        return;
+      }
+      await addOrder({ tableId: table.id, items: cart, total });
+      onClose();
+    } finally {
+      setSaving(false);
+    }
+  };
