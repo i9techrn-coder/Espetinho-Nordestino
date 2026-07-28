@@ -318,7 +318,6 @@ export default function CustomerMenu() {
 
             <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-8">
               {products.filter(p => p.category === cat && p.active)
-                .sort((a, b) => b.price - a.price) // SORT BY PRICE HIGH TO LOW
                 .map(p => (
                 <div key={p.id} className="bg-white rounded-[2rem] md:rounded-[2.5rem] p-4 md:p-10 border border-slate-100 shadow-sm flex flex-col justify-between group hover:border-red-600 transition-all hover:shadow-2xl relative overflow-hidden">
                   <div className="space-y-2 relative z-10">

@@ -307,7 +307,6 @@ function OrderModal({ table, currentOrder, products, categories, onClose, onChec
 
             <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4 pb-10">
               {products.filter(p => p.category === selectedCategory && p.active)
-                .sort((a, b) => b.price - a.price)
                 .map(p => (
                 <button 
                   key={p.id} 
