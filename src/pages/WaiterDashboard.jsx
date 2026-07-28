@@ -518,13 +518,13 @@ function ReceiptModal({ receipt, onClose }) {
 
   const handleShare = () => {
     const itemsText = receipt.items.map(i => `✅ ${i.qty}x ${i.name} (R$ ${(i.price * i.qty).toFixed(2)})`).join('%0A');
-    const shareText = `*ESPETINHO DA JANA*%0A%0A` +
+    const shareText = `*ESPETINHO NORDESTINO*%0A%0A` +
       `Obrigado pela preferência, ${receipt.name || 'cliente'}!%0A%0A` +
       itemsText +
       `%0A%0A*💰 Total: R$ ${receipt.total.toFixed(2)}*%0A%0A` +
       `💳 Pagamento: ${receipt.payment.method}%0A%0A` +
       `Siga-nos no Instagram para novidades:%0A` +
-      `https://www.instagram.com/espetinhhodajana/`;
+      `https://www.instagram.com/espetinhonordestino/`;
     
     const cleanPhone = receipt.phone.replace(/\D/g, '');
     window.open(`https://wa.me/55${cleanPhone}?text=${shareText}`, '_blank');
@@ -541,7 +541,7 @@ function ReceiptModal({ receipt, onClose }) {
         <div className="flex-1 p-4 bg-slate-50/50 overflow-y-auto">
           <div ref={receiptRef} className="bg-white p-6 md:p-10 space-y-6 md:space-y-8 rounded-[1.5rem] md:rounded-[2rem] shadow-sm">
             <div className="text-center space-y-2">
-              <h1 className="text-xl md:text-2xl font-black italic uppercase text-red-600 tracking-tighter">Espetinho da Jana</h1>
+              <h1 className="text-xl md:text-2xl font-black italic uppercase text-red-600 tracking-tighter">Espetinho Nordestino</h1>
               <p className="text-[8px] md:text-[10px] font-black opacity-30 uppercase tracking-widest">{date} • {time}</p>
             </div>
 
@@ -573,7 +573,7 @@ function ReceiptModal({ receipt, onClose }) {
             </div>
 
             <div className="text-center border-t border-slate-50 pt-4">
-               <p className="text-[10px] font-black text-red-600 italic">@espetinhhodajana</p>
+               <p className="text-[10px] font-black text-red-600 italic">@espetinhonordestino</p>
             </div>
           </div>
         </div>

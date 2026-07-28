@@ -98,10 +98,10 @@ export default function AdminPanel() {
       <aside className="hidden md:flex w-24 lg:w-64 bg-white border-r border-slate-200 flex-col fixed h-full z-40 shadow-xl shadow-slate-200/50 transition-all duration-300 overflow-y-auto no-scrollbar">
         <div className="p-4 pb-12 flex-1 flex flex-col min-h-max gap-4">
         <div className="flex items-center gap-4 px-3 mb-12 overflow-hidden py-4">
-          <div className="w-12 h-12 bg-red-600 rounded-2xl flex items-center justify-center text-white shrink-0 font-black italic text-xl shadow-lg ring-4 ring-red-50">J</div>
+          <div className="w-12 h-12 bg-red-600 rounded-2xl flex items-center justify-center text-white shrink-0 font-black italic text-xl shadow-lg ring-4 ring-red-50">N</div>
           <div className="hidden md:block">
             <span className="font-black text-lg leading-tight uppercase italic block">Admin</span>
-            <span className="text-[8px] font-black opacity-30 uppercase tracking-[0.2em]">Espetinho da Jana</span>
+            <span className="text-[8px] font-black opacity-30 uppercase tracking-[0.2em]">Espetinho Nordestino</span>
           </div>
         </div>
 

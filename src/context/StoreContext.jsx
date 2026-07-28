@@ -16,7 +16,7 @@ export const StoreProvider = ({ children }) => {
   const [tables, setTables] = useState(Array.from({ length: 20 }, (_, i) => ({ id: i + 1, name: `Mesa ${i+1}` })));
   const [orders, setOrders] = useState([]);
   const [pixConfig, setPixConfig] = useState({ key: '', qrCode: '' });
-  const [contactConfig, setContactConfig] = useState({ phone: '5584997080020', instagram: 'espetinhhodajana', address: 'Endereço do Estabelecimento' });
+  const [contactConfig, setContactConfig] = useState({ phone: '5584997080020', instagram: 'espetinhonordestino', address: 'Endereço do Estabelecimento' });
   const [orderMethods, setOrderMethods] = useState({ delivery: true, pickup: true });
   const [team, setTeam] = useState([]);
   const [toast, setToast] = useState(null);
