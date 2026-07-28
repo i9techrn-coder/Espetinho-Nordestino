@@ -235,26 +235,37 @@ function AdminDashboard({ orders, period, setPeriod, customDate, setCustomDate }
   };
 
   const isWithinPeriod = (timestamp) => {
-    const date = new Date(timestamp);
+    if (!timestamp) return false;
     const now = new Date();
     const logicalNow = getLogicalDate(now);
     const logicalOrder = getLogicalDate(timestamp);
     
+    if (!logicalOrder) return false;
+
+    const [yearNowStr, monthNowStr, dayNowStr] = logicalNow.split('-');
+    const [yearOrdStr, monthOrdStr, dayOrdStr] = logicalOrder.split('-');
+
+    const yearNow = parseInt(yearNowStr, 10);
+    const monthNow = parseInt(monthNowStr, 10);
+    
+    const yearOrd = parseInt(yearOrdStr, 10);
+    const monthOrd = parseInt(monthOrdStr, 10);
+
     if (period === 'Dia') {
       return logicalOrder === logicalNow;
     }
     if (period === 'Semana') {
-      const diff = new Date(logicalNow) - new Date(logicalOrder);
-      const days = diff / (1000 * 60 * 60 * 24);
-      return days <= 7;
+      const dNow = new Date(yearNow, monthNow - 1, parseInt(dayNowStr, 10));
+      const dOrd = new Date(yearOrd, monthOrd - 1, parseInt(dayOrdStr, 10));
+      const diffTime = dNow - dOrd;
+      const diffDays = diffTime / (1000 * 60 * 60 * 24);
+      return diffDays >= 0 && diffDays <= 7;
     }
     if (period === 'Mês') {
-      const dNow = new Date(logicalNow);
-      const dOrd = new Date(logicalOrder);
-      return dOrd.getMonth() === dNow.getMonth() && dOrd.getFullYear() === dNow.getFullYear();
+      return yearOrd === yearNow && monthOrd === monthNow;
     }
     if (period === 'Ano') {
-      return new Date(logicalOrder).getFullYear() === new Date(logicalNow).getFullYear();
+      return yearOrd === yearNow;
     }
     if (period === 'Data') {
       return logicalOrder === customDate;
