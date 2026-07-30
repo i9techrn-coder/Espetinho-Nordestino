@@ -19,6 +19,7 @@ export const StoreProvider = ({ children }) => {
   const [pixConfig, setPixConfig] = useState({ key: '', qrCode: '' });
   const [contactConfig, setContactConfig] = useState({ phone: '5584997080020', instagram: 'espetinho_nordestino_380', address: 'Endereço do Estabelecimento' });
   const [orderMethods, setOrderMethods] = useState({ delivery: true, pickup: true });
+  const [deliveryFees, setDeliveryFees] = useState([{ name: 'Centro', fee: 3 }, { name: 'Bairro A', fee: 5 }]);
   const [team, setTeam] = useState([]);
   const [toast, setToast] = useState(null);
   const [schedule, setSchedule] = useState({
@@ -90,6 +91,8 @@ export const StoreProvider = ({ children }) => {
           if (cont?.value) setContactConfig(cont.value);
           const meth = conf.find(c => c.key === 'methods_jana');
           if (meth?.value) setOrderMethods(meth.value);
+          const fees = conf.find(c => c.key === 'delivery_fees_jana');
+          if (fees?.value) setDeliveryFees(fees.value);
         }
       } catch (error) {
         console.error("Error fetching", error);
@@ -225,6 +228,12 @@ export const StoreProvider = ({ children }) => {
     setOrderMethods(newMethods);
     await supabase.from('jana_config').upsert({ key: 'methods_jana', value: newMethods }, { onConflict: 'key' });
     showToast('Métodos de pedido atualizados!');
+  };
+
+  const updateDeliveryFees = async (newFees) => {
+    setDeliveryFees(newFees);
+    await supabase.from('jana_config').upsert({ key: 'delivery_fees_jana', value: newFees }, { onConflict: 'key' });
+    showToast('Taxas de entrega atualizadas!');
   };
 
   const toggleStore = async () => {
@@ -456,6 +465,7 @@ export const StoreProvider = ({ children }) => {
       pixConfig, setPixConfig, updatePixConfig,
       contactConfig, setContactConfig, updateContactConfig,
       orderMethods, setOrderMethods, updateOrderMethods,
+      deliveryFees, setDeliveryFees, updateDeliveryFees,
       categories, setCategories: updateCategories,
       products, setProducts: updateProducts,
       addProduct, editProduct, deleteProduct,

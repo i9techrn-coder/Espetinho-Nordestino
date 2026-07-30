@@ -27,7 +27,7 @@ import { useStore } from '../context/StoreContext';
 export default function CustomerMenu() {
   const { 
     products, categories, 
-    isStoreOpen, contactConfig, schedule, addOrder, pixConfig, orderMethods
+    isStoreOpen, contactConfig, schedule, addOrder, pixConfig, orderMethods, deliveryFees
   } = useStore();
   const [cart, setCart] = useState([]);
   const [activeCategory, setActiveCategory] = useState(categories[0]);
@@ -53,7 +53,7 @@ export default function CustomerMenu() {
       cardBrand: 'Visa'
     },
     obs: '',
-    deliveryRadius: '' 
+    neighborhood: '' 
   });
 
   useEffect(() => {
@@ -66,10 +66,8 @@ export default function CustomerMenu() {
   }, [orderMethods]);
 
   const itemsTotal = cart.reduce((acc, i) => acc + (i.price * i.qty), 0);
-  const deliveryFee = formData.method === 'Entrega' && formData.deliveryRadius ? 
-    (formData.deliveryRadius === 'Até 3km' ? 3 : 
-     formData.deliveryRadius === 'De 3 a 5km' ? 5 : 
-     formData.deliveryRadius === 'De 5 a 10km' ? 10 : 0) : 0;
+  const deliveryFee = formData.method === 'Entrega' && formData.neighborhood && deliveryFees ? 
+    (deliveryFees.find(df => df.name === formData.neighborhood)?.fee || 0) : 0;
   
   const total = itemsTotal + deliveryFee;
 
@@ -123,7 +121,7 @@ export default function CustomerMenu() {
   };
 
   const canSend = formData.name && formData.phone.length >= 10 && cart.length > 0 && 
-    (formData.method === 'Retirar' || (formData.method === 'Entrega' && formData.address && formData.deliveryRadius));
+    (formData.method === 'Retirar' || (formData.method === 'Entrega' && formData.address && formData.neighborhood));
 
   const sendOrder = async () => {
     let paymentStr = formData.payment;
@@ -134,7 +132,7 @@ export default function CustomerMenu() {
     }
 
     const methodStr = formData.method === 'Entrega' 
-      ? `🚚 *Entrega* (${formData.deliveryRadius} - R$ ${deliveryFee.toFixed(2)})%0A📍 Endereço: ${formData.address}%0A🏠 Ref: ${formData.reference}`
+      ? `🚚 *Entrega* (${formData.neighborhood} - R$ ${deliveryFee.toFixed(2)})%0A📍 Endereço: ${formData.address}%0A🏠 Ref: ${formData.reference}`
       : `🛍️ *Retirar no Local*%0A📍 Local: ${contactConfig.address}`;
 
     const message = `*Pedido Online - ESPETINHO NORDESTINO*%0A%0A` +
@@ -153,7 +151,7 @@ export default function CustomerMenu() {
         address: formData.address,
         payment: paymentStr,
         obs: formData.obs,
-        deliveryRadius: formData.deliveryRadius,
+        neighborhood: formData.neighborhood,
         deliveryFee: deliveryFee
       }
     };
@@ -203,7 +201,7 @@ export default function CustomerMenu() {
              ))}
              {lastOrder.customerData?.deliveryFee > 0 && (
                <div className="flex justify-between text-sm font-bold opacity-80 pt-2 border-t border-white/10 mt-2">
-                 <span>Taxa de Entrega ({lastOrder.customerData.deliveryRadius})</span>
+                 <span>Taxa de Entrega ({lastOrder.customerData.neighborhood})</span>
                  <span>R$ {lastOrder.customerData.deliveryFee.toFixed(2)}</span>
                </div>
              )}
@@ -491,22 +489,20 @@ export default function CustomerMenu() {
 
                 {formData.method === 'Entrega' && (
                   <div className="space-y-4 animate-slide-up">
-                    <div className="space-y-2">
-                      <p className="text-[10px] font-black uppercase opacity-40">Distância da Entrega</p>
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                        {['Até 3km', 'De 3 a 5km', 'De 5 a 10km'].map(radius => (
-                          <button 
-                            key={radius}
-                            onClick={() => setFormData({...formData, deliveryRadius: radius})}
-                            className={`py-3 rounded-xl border-2 font-black text-[10px] uppercase tracking-widest transition-all
-                              ${formData.deliveryRadius === radius ? 'bg-red-600 border-red-600 text-white shadow-lg' : 'bg-slate-50 border-slate-300 text-slate-400 hover:border-red-100'}`}
-                          >
-                            {radius}<br/>
-                            <span className="text-[8px] opacity-70">
-                              {radius === 'Até 3km' ? '+ R$ 3,00' : radius === 'De 3 a 5km' ? '+ R$ 5,00' : '+ R$ 10,00'}
-                            </span>
-                          </button>
+                    <div className="space-y-2 relative">
+                      <p className="text-[10px] font-black uppercase opacity-40">Bairro da Entrega</p>
+                      <select 
+                        className="w-full bg-slate-50 border-2 border-slate-100 p-6 rounded-3xl outline-none focus:border-red-500 font-bold transition-all text-slate-900 appearance-none"
+                        value={formData.neighborhood}
+                        onChange={e => setFormData({...formData, neighborhood: e.target.value})}
+                      >
+                        <option value="" disabled>Selecione o Bairro...</option>
+                        {(deliveryFees || []).map(df => (
+                          <option key={df.name} value={df.name}>{df.name} - R$ {df.fee.toFixed(2)}</option>
                         ))}
+                      </select>
+                      <div className="absolute right-6 top-10 pointer-events-none text-slate-400">
+                        <ChevronDown size={20} />
                       </div>
                     </div>
                     <div className="relative">

@@ -1108,7 +1108,9 @@ function AdminSchedule({ schedule, setSchedule }) {
 }
 
 function AdminConfig() {
-  const { pixConfig, updatePixConfig, setPixConfig, contactConfig, updateContactConfig, setContactConfig, orderMethods, updateOrderMethods, setOrderMethods } = useStore();
+  const { pixConfig, updatePixConfig, setPixConfig, contactConfig, updateContactConfig, setContactConfig, orderMethods, updateOrderMethods, setOrderMethods, deliveryFees, setDeliveryFees, updateDeliveryFees } = useStore();
+  const [newBairro, setNewBairro] = useState('');
+  const [newFee, setNewFee] = useState('');
   const handleQRUpload = (e) => {
     const file = e.target.files[0];
     if (file) {
@@ -1214,6 +1216,61 @@ function AdminConfig() {
               <p className="font-black italic uppercase text-lg">Retirada</p>
               <p className="text-[10px] font-bold opacity-60 uppercase">{orderMethods.pickup ? 'Ativado' : 'Desativado'}</p>
             </div>
+          </button>
+        </div>
+      </section>
+
+      <section className="bg-white p-8 md:p-12 rounded-[3rem] md:rounded-[4rem] border-2 border-slate-100 shadow-2xl shadow-slate-200/50 space-y-10 relative overflow-hidden">
+        <div className="flex items-center gap-6 relative z-10">
+          <div className="w-14 h-14 md:w-16 md:h-16 bg-red-600 rounded-[1.5rem] md:rounded-[2rem] flex items-center justify-center text-white shadow-xl"><MapPin size={28} /></div>
+          <h3 className="text-xl md:text-2xl font-black text-slate-800 uppercase tracking-tighter italic">Taxas de Entrega / Bairros</h3>
+        </div>
+        
+        <div className="space-y-4 relative z-10">
+          {(deliveryFees || []).map((df, i) => (
+            <div key={i} className="flex justify-between items-center bg-slate-50 p-4 rounded-2xl border border-slate-100">
+              <span className="font-black italic uppercase text-slate-800 text-sm">{df.name}</span>
+              <div className="flex items-center gap-4">
+                <span className="font-black text-red-600">R$ {df.fee.toFixed(2)}</span>
+                <button 
+                  onClick={() => setDeliveryFees((deliveryFees || []).filter((_, index) => index !== i))}
+                  className="text-slate-300 hover:text-red-600"
+                ><Trash2 size={18}/></button>
+              </div>
+            </div>
+          ))}
+          <div className="flex flex-col md:flex-row gap-2 pt-4">
+            <input 
+              className="flex-1 bg-slate-50 border-2 border-slate-100 p-4 rounded-2xl outline-none focus:border-red-600 font-bold uppercase text-xs" 
+              placeholder="Nome do Bairro (Ex: Centro)" 
+              value={newBairro} 
+              onChange={e => setNewBairro(e.target.value)} 
+            />
+            <div className="flex gap-2">
+              <input 
+                className="w-24 bg-slate-50 border-2 border-slate-100 p-4 rounded-2xl outline-none focus:border-red-600 font-bold text-center text-xs" 
+                placeholder="R$ 0,00" 
+                type="number"
+                value={newFee} 
+                onChange={e => setNewFee(e.target.value)} 
+              />
+              <button 
+                onClick={() => {
+                  if(newBairro && newFee) {
+                    setDeliveryFees([...(deliveryFees || []), { name: newBairro, fee: parseFloat(newFee) }]);
+                    setNewBairro('');
+                    setNewFee('');
+                  }
+                }} 
+                className="bg-slate-900 text-white p-4 rounded-2xl active:scale-95 transition-all shadow-xl hover:bg-black"
+              ><Plus size={20}/></button>
+            </div>
+          </div>
+          <button 
+            onClick={() => updateDeliveryFees(deliveryFees)}
+            className="w-full bg-slate-900 text-white font-black py-6 mt-4 rounded-2xl shadow-xl active:scale-95 transition-all text-xs uppercase tracking-widest italic hover:bg-green-600 flex items-center justify-center gap-2"
+          >
+            <Save size={18} /> SALVAR TAXAS DE ENTREGA
           </button>
         </div>
       </section>
