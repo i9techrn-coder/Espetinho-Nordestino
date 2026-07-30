@@ -52,7 +52,8 @@ export default function CustomerMenu() {
       cardType: 'Crédito',
       cardBrand: 'Visa'
     },
-    obs: '' 
+    obs: '',
+    deliveryRadius: '' 
   });
 
   useEffect(() => {
@@ -64,7 +65,13 @@ export default function CustomerMenu() {
     }
   }, [orderMethods]);
 
-  const total = cart.reduce((acc, i) => acc + (i.price * i.qty), 0);
+  const itemsTotal = cart.reduce((acc, i) => acc + (i.price * i.qty), 0);
+  const deliveryFee = formData.method === 'Entrega' && formData.deliveryRadius ? 
+    (formData.deliveryRadius === 'Até 3km' ? 3 : 
+     formData.deliveryRadius === 'De 3 a 5km' ? 5 : 
+     formData.deliveryRadius === 'De 5 a 10km' ? 10 : 0) : 0;
+  
+  const total = itemsTotal + deliveryFee;
 
   const addToCart = (product) => {
     setCart(prev => {
@@ -116,7 +123,7 @@ export default function CustomerMenu() {
   };
 
   const canSend = formData.name && formData.phone.length >= 10 && cart.length > 0 && 
-    (formData.method === 'Retirar' || (formData.method === 'Entrega' && formData.address));
+    (formData.method === 'Retirar' || (formData.method === 'Entrega' && formData.address && formData.deliveryRadius));
 
   const sendOrder = async () => {
     let paymentStr = formData.payment;
@@ -127,11 +134,12 @@ export default function CustomerMenu() {
     }
 
     const methodStr = formData.method === 'Entrega' 
-      ? `🚚 *Entrega*%0A📍 Endereço: ${formData.address}%0A🏠 Ref: ${formData.reference}`
+      ? `🚚 *Entrega* (${formData.deliveryRadius} - R$ ${deliveryFee.toFixed(2)})%0A📍 Endereço: ${formData.address}%0A🏠 Ref: ${formData.reference}`
       : `🛍️ *Retirar no Local*%0A📍 Local: ${contactConfig.address}`;
 
     const message = `*Pedido Online - ESPETINHO NORDESTINO*%0A%0A` +
       cart.map(i => `✅ ${i.qty}x ${i.name} (R$ ${(i.price * i.qty).toFixed(2)})`).join('%0A') +
+      (formData.method === 'Entrega' && deliveryFee > 0 ? `%0A🚚 Taxa de Entrega (R$ ${deliveryFee.toFixed(2)})` : '') +
       `%0A%0A*💰 Total: R$ ${total.toFixed(2)}*%0A%0A*📋 Dados do Cliente:*%0A👤 Nome: ${formData.name}%0A📞 Tel: ${formData.phone}%0A%0A${methodStr}%0A💳 Pagamento: ${paymentStr}%0A📝 Obs: ${formData.obs}`;
     
     const orderObj = {
@@ -144,7 +152,9 @@ export default function CustomerMenu() {
         phone: formData.phone,
         address: formData.address,
         payment: paymentStr,
-        obs: formData.obs
+        obs: formData.obs,
+        deliveryRadius: formData.deliveryRadius,
+        deliveryFee: deliveryFee
       }
     };
     
@@ -191,6 +201,12 @@ export default function CustomerMenu() {
                  <span>R$ {(i.qty * i.price).toFixed(2)}</span>
                </div>
              ))}
+             {lastOrder.customerData?.deliveryFee > 0 && (
+               <div className="flex justify-between text-sm font-bold opacity-80 pt-2 border-t border-white/10 mt-2">
+                 <span>Taxa de Entrega ({lastOrder.customerData.deliveryRadius})</span>
+                 <span>R$ {lastOrder.customerData.deliveryFee.toFixed(2)}</span>
+               </div>
+             )}
           </div>
           <div className="pt-4 flex justify-between items-center text-xl font-black italic">
             <span>TOTAL</span>
@@ -475,6 +491,24 @@ export default function CustomerMenu() {
 
                 {formData.method === 'Entrega' && (
                   <div className="space-y-4 animate-slide-up">
+                    <div className="space-y-2">
+                      <p className="text-[10px] font-black uppercase opacity-40">Distância da Entrega</p>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                        {['Até 3km', 'De 3 a 5km', 'De 5 a 10km'].map(radius => (
+                          <button 
+                            key={radius}
+                            onClick={() => setFormData({...formData, deliveryRadius: radius})}
+                            className={`py-3 rounded-xl border-2 font-black text-[10px] uppercase tracking-widest transition-all
+                              ${formData.deliveryRadius === radius ? 'bg-red-600 border-red-600 text-white shadow-lg' : 'bg-slate-50 border-slate-300 text-slate-400 hover:border-red-100'}`}
+                          >
+                            {radius}<br/>
+                            <span className="text-[8px] opacity-70">
+                              {radius === 'Até 3km' ? '+ R$ 3,00' : radius === 'De 3 a 5km' ? '+ R$ 5,00' : '+ R$ 10,00'}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                     <div className="relative">
                       <input 
                         className="w-full bg-slate-50 border-2 border-slate-100 p-6 rounded-3xl outline-none focus:border-red-500 font-bold transition-all text-slate-900" 
@@ -626,8 +660,18 @@ export default function CustomerMenu() {
             </div>
 
             <div className="pt-10 border-t border-slate-100">
-              <div className="flex justify-between items-end mb-8 px-2">
-                <span className="font-black opacity-20 uppercase text-xs tracking-widest italic">Total</span>
+              <div className="flex justify-between items-end mb-2 px-2">
+                <span className="font-black opacity-20 uppercase text-xs tracking-widest italic">Subtotal</span>
+                <span className="text-xl font-black text-slate-500 font-sans">R$ {itemsTotal.toFixed(2)}</span>
+              </div>
+              {formData.method === 'Entrega' && deliveryFee > 0 && (
+                 <div className="flex justify-between items-end mb-2 px-2">
+                   <span className="font-black opacity-20 uppercase text-xs tracking-widest italic">Taxa de Entrega</span>
+                   <span className="text-xl font-black text-slate-500 font-sans">+ R$ {deliveryFee.toFixed(2)}</span>
+                 </div>
+              )}
+              <div className="flex justify-between items-end mb-8 px-2 mt-4">
+                <span className="font-black opacity-40 uppercase text-sm tracking-widest italic">Total Final</span>
                 <span className="text-5xl font-black text-red-600 tracking-tighter italic font-sans">R$ {total.toFixed(2)}</span>
               </div>
               <button 
