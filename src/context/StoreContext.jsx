@@ -10,6 +10,7 @@ export const StoreProvider = ({ children }) => {
     const saved = localStorage.getItem('jana_user');
     return saved ? JSON.parse(saved) : null;
   });
+  const [isGlobalLoading, setIsGlobalLoading] = useState(true);
   const [isStoreOpenManual, setIsStoreOpenManual] = useState(true);
   const [products, setProducts] = useState(initialProducts);
   const [categories, setCategories] = useState(initialCategories);
@@ -45,7 +46,7 @@ export const StoreProvider = ({ children }) => {
   });
 
   const mapOrderToDb = (o) => ({
-    id: o.id,
+    id: o.id?.toString(),
     items: o.items,
     total: o.total,
     origin: o.origin,
@@ -92,6 +93,8 @@ export const StoreProvider = ({ children }) => {
         }
       } catch (error) {
         console.error("Error fetching", error);
+      } finally {
+        setIsGlobalLoading(false);
       }
     };
 
@@ -460,7 +463,14 @@ export const StoreProvider = ({ children }) => {
       tables, setTables: updateTables,
       toast, showToast
     }}>
-      {children}
+      {isGlobalLoading ? (
+        <div className="fixed inset-0 bg-slate-50 flex items-center justify-center z-[999]">
+          <div className="flex flex-col items-center gap-4">
+            <div className="w-12 h-12 border-4 border-red-600 border-t-transparent rounded-full animate-spin"></div>
+            <p className="text-slate-500 font-black tracking-widest uppercase text-xs animate-pulse">Carregando...</p>
+          </div>
+        </div>
+      ) : children}
       
       {/* Toast Notification */}
       {toast && (
