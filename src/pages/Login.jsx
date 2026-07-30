@@ -36,8 +36,8 @@ export default function Login() {
 
       <div className="w-full max-w-md bg-white/5 backdrop-blur-3xl border border-white/10 rounded-[4rem] p-12 relative z-10 animate-fade-in shadow-2xl">
         <div className="text-center mb-12">
-          <div className="w-20 h-20 bg-red-600 rounded-[2rem] flex items-center justify-center text-white font-black italic text-4xl shadow-2xl shadow-red-600/30 mx-auto mb-6 transform -rotate-12">N</div>
-          <h1 className="text-3xl font-black text-white italic tracking-tighter uppercase">Espetinho<br/><span className="text-red-500 italic block">Nordestino</span></h1>
+          <div className="w-20 h-20 bg-red-600 rounded-[2rem] flex items-center justify-center text-white font-black italic text-4xl shadow-2xl shadow-red-600/30 mx-auto mb-6 transform -rotate-12">J</div>
+          <h1 className="text-3xl font-black text-white italic tracking-tighter uppercase uppercase">Espetinho<br/><span className="text-red-500 italic block">Nordestino</span></h1>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">

@@ -251,14 +251,34 @@ export default function CustomerMenu() {
             <div className="space-y-4">
               <div className="space-y-3">
                  <h1 className="text-3xl md:text-6xl font-black italic tracking-tighter uppercase leading-none whitespace-nowrap">ESPETINHO NORDESTINO</h1>
-                 <p className="text-[10px] md:text-xs font-black uppercase tracking-[0.3em] opacity-60">Sabor que é da nossa terra!</p>
+                 <p className="text-[10px] md:text-xs font-black uppercase tracking-[0.3em] opacity-60">Sabor Irresistível em cada espeto</p>
               </div>
               <div className="flex flex-wrap gap-3 items-center">
-                 <button onClick={() => window.open(`https://wa.me/${contactConfig.phone}`, '_blank')} className="bg-green-500 hover:bg-green-600 px-4 py-2.5 rounded-full flex items-center gap-2 shadow-lg transition-all active:scale-95 text-[10px] font-black uppercase">
+                 <button 
+                  onClick={() => {
+                    if (!contactConfig?.phone) return;
+                    const cleanPhone = contactConfig.phone.replace(/\D/g, '');
+                    const finalPhone = cleanPhone.startsWith('55') ? cleanPhone : `55${cleanPhone}`;
+                    window.open(`https://wa.me/${finalPhone}`, '_blank');
+                  }} 
+                  className="bg-green-500 hover:bg-green-600 px-4 py-2.5 rounded-full flex items-center gap-2 shadow-lg transition-all active:scale-95 text-[10px] font-black uppercase"
+                 >
                     <MessageSquare size={12} />
                     <span>WhatsApp</span>
                  </button>
-                 <button onClick={() => window.open(`https://instagram.com/${contactConfig.instagram}`, '_blank')} className="bg-gradient-to-tr from-yellow-400 via-red-500 to-purple-600 px-4 py-2.5 rounded-full flex items-center gap-2 shadow-lg transition-all active:scale-95 text-[10px] font-black uppercase">
+                 <button 
+                  onClick={() => {
+                    if (!contactConfig?.instagram) return;
+                    const rawInsta = contactConfig.instagram.trim();
+                    if (rawInsta.startsWith('http://') || rawInsta.startsWith('https://')) {
+                      window.open(rawInsta, '_blank');
+                    } else {
+                      const cleanUser = rawInsta.replace('@', '').replace(/\s+/g, '');
+                      window.open(`https://www.instagram.com/${cleanUser}/`, '_blank');
+                    }
+                  }} 
+                  className="bg-gradient-to-tr from-yellow-400 via-red-500 to-purple-600 px-4 py-2.5 rounded-full flex items-center gap-2 shadow-lg transition-all active:scale-95 text-[10px] font-black uppercase"
+                 >
                     <Camera size={12} />
                     <span>Instagram</span>
                  </button>
@@ -266,7 +286,15 @@ export default function CustomerMenu() {
 
               <div className="flex flex-wrap gap-4 items-center">
                  <div 
-                  onClick={() => window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contactConfig.address)}`, '_blank')}
+                  onClick={() => {
+                    if (!contactConfig?.address) return;
+                    const addr = contactConfig.address.trim();
+                    if (addr.startsWith('http://') || addr.startsWith('https://') || addr.includes('google.com') || addr.includes('goo.gl') || addr.includes('share.google')) {
+                      window.open(addr, '_blank');
+                    } else {
+                      window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}`, '_blank');
+                    }
+                  }}
                   className="bg-black/20 backdrop-blur-md px-4 py-2 rounded-full flex items-center gap-2 border border-white/10 cursor-pointer hover:bg-black/40 transition-all"
                  >
                     <MapPin size={14} />
@@ -318,6 +346,7 @@ export default function CustomerMenu() {
 
             <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-8">
               {products.filter(p => p.category === cat && p.active)
+                .sort((a, b) => b.price - a.price) // SORT BY PRICE HIGH TO LOW
                 .map(p => (
                 <div key={p.id} className="bg-white rounded-[2rem] md:rounded-[2.5rem] p-4 md:p-10 border border-slate-100 shadow-sm flex flex-col justify-between group hover:border-red-600 transition-all hover:shadow-2xl relative overflow-hidden">
                   <div className="space-y-2 relative z-10">

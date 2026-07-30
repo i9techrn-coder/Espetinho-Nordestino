@@ -98,7 +98,7 @@ export default function AdminPanel() {
       <aside className="hidden md:flex w-24 lg:w-64 bg-white border-r border-slate-200 flex-col fixed h-full z-40 shadow-xl shadow-slate-200/50 transition-all duration-300 overflow-y-auto no-scrollbar">
         <div className="p-4 pb-12 flex-1 flex flex-col min-h-max gap-4">
         <div className="flex items-center gap-4 px-3 mb-12 overflow-hidden py-4">
-          <div className="w-12 h-12 bg-red-600 rounded-2xl flex items-center justify-center text-white shrink-0 font-black italic text-xl shadow-lg ring-4 ring-red-50">N</div>
+          <div className="w-12 h-12 bg-red-600 rounded-2xl flex items-center justify-center text-white shrink-0 font-black italic text-xl shadow-lg ring-4 ring-red-50">J</div>
           <div className="hidden md:block">
             <span className="font-black text-lg leading-tight uppercase italic block">Admin</span>
             <span className="text-[8px] font-black opacity-30 uppercase tracking-[0.2em]">Espetinho Nordestino</span>
@@ -219,6 +219,9 @@ export default function AdminPanel() {
     </div>
   );
 }
+
+const formatBRL = (value) =>
+  value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function AdminDashboard({ orders, period, setPeriod, customDate, setCustomDate }) {
   const { resetOrders, currentUser } = useStore();
@@ -345,10 +348,10 @@ function AdminDashboard({ orders, period, setPeriod, customDate, setCustomDate }
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
         {[
-          { label: 'Bruto Finalizado', value: `R$ ${revenue.toFixed(2)}`, color: 'text-green-600', bg: 'bg-green-50' },
+          { label: 'Bruto Finalizado', value: `R$ ${formatBRL(revenue)}`, color: 'text-green-600', bg: 'bg-green-50' },
           { label: 'Mesas Abertas', value: openCount, color: 'text-orange-600', bg: 'bg-orange-50' },
           { label: 'Pedidos Concluídos', value: salesCount, color: 'text-blue-600', bg: 'bg-blue-50' },
-          { label: 'Ticket Médio', value: `R$ ${(revenue / Math.max(1, salesCount)).toFixed(2)}`, color: 'text-purple-600', bg: 'bg-purple-50' }
+          { label: 'Ticket Médio', value: `R$ ${formatBRL(revenue / Math.max(1, salesCount))}`, color: 'text-purple-600', bg: 'bg-purple-50' }
         ].map((stat, i) => (
           <div key={i} className="bg-white p-8 md:p-10 rounded-[2.5rem] md:rounded-[3rem] border border-slate-100 shadow-sm transition-all hover:shadow-2xl hover:-translate-y-1 group relative overflow-hidden">
             <div className={`absolute top-0 right-0 w-24 h-24 ${stat.bg} rounded-full -mr-12 -mt-12 blur-2xl opacity-50`} />
@@ -381,7 +384,7 @@ function AdminDashboard({ orders, period, setPeriod, customDate, setCustomDate }
                           <p className="font-black text-slate-800 italic uppercase text-[10px] md:text-xs">{name}</p>
                         </td>
                         <td className="px-6 py-4 md:px-8 md:py-6 text-center font-black text-slate-400 font-sans text-xs">{data.qty}x</td>
-                        <td className="px-6 py-4 md:px-8 md:py-6 text-right font-black text-red-600 text-sm md:text-base tracking-tighter italic font-sans">R$ {data.total.toFixed(2)}</td>
+                        <td className="px-6 py-4 md:px-8 md:py-6 text-right font-black text-red-600 text-sm md:text-base tracking-tighter italic font-sans">R$ {formatBRL(data.total)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -412,7 +415,7 @@ function AdminDashboard({ orders, period, setPeriod, customDate, setCustomDate }
                           <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-400"><User size={14} /></div>
                           <p className="font-black text-slate-800 italic uppercase text-[10px] md:text-xs">{name}</p>
                         </td>
-                        <td className="px-6 py-4 md:px-8 md:py-6 text-right font-black text-green-600 text-sm md:text-base tracking-tighter italic font-sans">R$ {total.toFixed(2)}</td>
+                        <td className="px-6 py-4 md:px-8 md:py-6 text-right font-black text-green-600 text-sm md:text-base tracking-tighter italic font-sans">R$ {formatBRL(total)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -504,7 +507,7 @@ function AdminProducts({ categories, products }) {
                         <td className="px-8 md:px-12 py-6 md:py-8">
                           <p className="font-black text-slate-800 italic uppercase">{p.name}</p>
                         </td>
-                        <td className="px-8 md:px-12 py-6 md:py-8 font-black text-red-600 text-xl md:text-2xl tracking-tighter italic font-sans">R$ {p.price.toFixed(2)}</td>
+                        <td className="px-8 md:px-12 py-6 md:py-8 font-black text-red-600 text-xl md:text-2xl tracking-tighter italic font-sans">R$ {formatBRL(p.price)}</td>
                         <td className="px-8 md:px-12 py-6 md:py-8 text-center font-black text-slate-800 font-sans text-lg">{p.stock || 0}</td>
                         <td className="px-8 md:px-12 py-6 md:py-8 text-right space-x-2">
                           <button onClick={() => toggleProductActive(p)} className={`p-4 rounded-2xl border-2 transition-all ${p.active ? 'bg-green-50 border-green-200 text-green-600' : 'bg-red-50 border-red-200 text-red-600'}`}>
@@ -1105,7 +1108,7 @@ function AdminSchedule({ schedule, setSchedule }) {
 }
 
 function AdminConfig() {
-  const { pixConfig, setPixConfig, contactConfig, setContactConfig, orderMethods, setOrderMethods } = useStore();
+  const { pixConfig, updatePixConfig, setPixConfig, contactConfig, updateContactConfig, setContactConfig, orderMethods, updateOrderMethods, setOrderMethods } = useStore();
   const handleQRUpload = (e) => {
     const file = e.target.files[0];
     if (file) {
@@ -1142,15 +1145,15 @@ function AdminConfig() {
               />
               <p className="text-[8px] font-bold opacity-30 mt-1 ml-2 uppercase italic">Apenas números (máx 11)</p>
             </div>
-            <div className="space-y-3">
-              <label className="text-[10px] font-black uppercase opacity-20 tracking-[0.3em] block pl-2">Instagram (User)</label>
-              <input 
-                className="w-full bg-slate-50 border-2 border-slate-100 p-5 rounded-2xl outline-none focus:border-red-600 font-bold" 
-                placeholder="Ex: espetinhhodajana" 
-                value={contactConfig.instagram} 
-                onChange={e => setContactConfig({ ...contactConfig, instagram: e.target.value.replace('@', '') })} 
-              />
-            </div>
+              <div className="space-y-3">
+                <label className="text-[10px] font-black uppercase opacity-20 tracking-[0.3em] block pl-2">Instagram (User ou Link)</label>
+                <input 
+                  className="w-full bg-slate-50 border-2 border-slate-100 p-5 rounded-2xl outline-none focus:border-red-600 font-bold" 
+                  placeholder="Ex: espetinho_nordestino_380 ou https://instagram.com/..." 
+                  value={contactConfig.instagram} 
+                  onChange={e => setContactConfig({ ...contactConfig, instagram: e.target.value })} 
+                />
+              </div>
           </div>
 
           <div className="space-y-3">
@@ -1165,7 +1168,7 @@ function AdminConfig() {
           </div>
 
           <button 
-            onClick={() => setContactConfig(contactConfig)}
+            onClick={() => updateContactConfig(contactConfig)}
             className="w-full bg-slate-900 text-white font-black py-6 md:py-8 rounded-[2rem] shadow-2xl active:scale-95 transition-all flex items-center justify-center gap-4 text-xs md:text-sm uppercase tracking-widest italic group overflow-hidden relative"
           >
             <div className="absolute inset-0 bg-green-500 translate-y-full group-hover:translate-y-0 transition-transform duration-500" />
@@ -1182,7 +1185,7 @@ function AdminConfig() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
           <button 
-            onClick={() => setOrderMethods({ ...orderMethods, delivery: !orderMethods.delivery })}
+            onClick={() => updateOrderMethods({ ...orderMethods, delivery: !orderMethods.delivery })}
             className={`p-8 rounded-[2.5rem] border-2 transition-all flex flex-col gap-4 ${orderMethods.delivery ? 'bg-green-50 border-green-200 text-green-600' : 'bg-slate-50 border-slate-100 text-slate-300'}`}
           >
             <div className="flex justify-between items-center w-full">
@@ -1198,7 +1201,7 @@ function AdminConfig() {
           </button>
 
           <button 
-            onClick={() => setOrderMethods({ ...orderMethods, pickup: !orderMethods.pickup })}
+            onClick={() => updateOrderMethods({ ...orderMethods, pickup: !orderMethods.pickup })}
             className={`p-8 rounded-[2.5rem] border-2 transition-all flex flex-col gap-4 ${orderMethods.pickup ? 'bg-blue-50 border-blue-200 text-blue-600' : 'bg-slate-50 border-slate-100 text-slate-300'}`}
           >
             <div className="flex justify-between items-center w-full">
@@ -1257,7 +1260,7 @@ function AdminConfig() {
           </div>
 
           <button 
-            onClick={() => setPixConfig(pixConfig)}
+            onClick={() => updatePixConfig(pixConfig)}
             className="w-full bg-slate-900 text-white font-black py-6 md:py-8 rounded-[2rem] md:rounded-[2.5rem] shadow-2xl active:scale-95 transition-all flex items-center justify-center gap-4 text-xs md:text-sm uppercase tracking-widest italic group overflow-hidden relative"
           >
             <div className="absolute inset-0 bg-green-500 translate-y-full group-hover:translate-y-0 transition-transform duration-500" />

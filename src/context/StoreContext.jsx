@@ -16,7 +16,7 @@ export const StoreProvider = ({ children }) => {
   const [tables, setTables] = useState(Array.from({ length: 20 }, (_, i) => ({ id: i + 1, name: `Mesa ${i+1}` })));
   const [orders, setOrders] = useState([]);
   const [pixConfig, setPixConfig] = useState({ key: '', qrCode: '' });
-  const [contactConfig, setContactConfig] = useState({ phone: '5584997080020', instagram: 'espetinhonordestino', address: 'Endereço do Estabelecimento' });
+  const [contactConfig, setContactConfig] = useState({ phone: '5584997080020', instagram: 'espetinho_nordestino_380', address: 'Endereço do Estabelecimento' });
   const [orderMethods, setOrderMethods] = useState({ delivery: true, pickup: true });
   const [team, setTeam] = useState([]);
   const [toast, setToast] = useState(null);
@@ -68,7 +68,7 @@ export const StoreProvider = ({ children }) => {
         const { data: cats } = await supabase.from('jana_categories').select('*').order('id');
         if (cats?.length) setCategories(cats.map(c => c.name));
 
-        const { data: ords } = await supabase.from('jana_orders').select('*').order('timestamp', { ascending: false }).limit(200);
+        const { data: ords } = await supabase.from('jana_orders').select('*').order('timestamp', { ascending: false });
         if (ords) setOrders(ords.map(mapOrderFromDb));
 
         const { data: tm } = await supabase.from('jana_team').select('*').order('name');
@@ -79,16 +79,16 @@ export const StoreProvider = ({ children }) => {
 
         const { data: conf } = await supabase.from('jana_config').select('*');
         if (conf) {
-          const pix = conf.find(c => c.key === 'pix');
-          if (pix) setPixConfig(pix.value);
-          const status = conf.find(c => c.key === 'status');
-          if (status) setIsStoreOpenManual(status.value.open);
-          const sch = conf.find(c => c.key === 'schedule');
-          if (sch) setSchedule(sch.value);
-          const cont = conf.find(c => c.key === 'contact');
-          if (cont) setContactConfig(cont.value);
-          const meth = conf.find(c => c.key === 'methods');
-          if (meth) setOrderMethods(meth.value);
+          const pix = conf.find(c => c.key === 'pix_jana');
+          if (pix?.value) setPixConfig(pix.value);
+          const status = conf.find(c => c.key === 'status_jana');
+          if (status?.value) setIsStoreOpenManual(status.value.open);
+          const sch = conf.find(c => c.key === 'schedule_jana');
+          if (sch?.value) setSchedule(sch.value);
+          const cont = conf.find(c => c.key === 'contact_jana');
+          if (cont?.value) setContactConfig(cont.value);
+          const meth = conf.find(c => c.key === 'methods_jana');
+          if (meth?.value) setOrderMethods(meth.value);
         }
       } catch (error) {
         console.error("Error fetching", error);
@@ -98,7 +98,7 @@ export const StoreProvider = ({ children }) => {
     window.refreshData = fetchData;
     const refresh = async () => {
       try {
-        const { data: ords } = await supabase.from('jana_orders').select('*').order('timestamp', { ascending: false }).limit(200);
+        const { data: ords } = await supabase.from('jana_orders').select('*').order('timestamp', { ascending: false });
         if (ords) setOrders(ords.map(mapOrderFromDb));
         
         const { data: tbls } = await supabase.from('jana_tables').select('*').order('id');
@@ -202,32 +202,32 @@ export const StoreProvider = ({ children }) => {
 
   const updatePixConfig = async (newPix) => {
     setPixConfig(newPix);
-    await supabase.from('jana_config').upsert({ key: 'pix', value: newPix });
+    await supabase.from('jana_config').upsert({ key: 'pix_jana', value: newPix });
     showToast('Configuração PIX salva!');
   };
 
   const updateSchedule = async (newSch) => {
     setSchedule(newSch);
-    await supabase.from('jana_config').upsert({ key: 'schedule', value: newSch });
+    await supabase.from('jana_config').upsert({ key: 'schedule_jana', value: newSch });
     showToast('Horários de funcionamento salvos!');
   };
 
   const updateContactConfig = async (newContact) => {
     setContactConfig(newContact);
-    await supabase.from('jana_config').upsert({ key: 'contact', value: newContact });
+    await supabase.from('jana_config').upsert({ key: 'contact_jana', value: newContact });
     showToast('Contatos salvos com sucesso!');
   };
 
   const updateOrderMethods = async (newMethods) => {
     setOrderMethods(newMethods);
-    await supabase.from('jana_config').upsert({ key: 'methods', value: newMethods });
+    await supabase.from('jana_config').upsert({ key: 'methods_jana', value: newMethods });
     showToast('Métodos de pedido atualizados!');
   };
 
   const toggleStore = async () => {
     const newState = !isStoreOpenManual;
     setIsStoreOpenManual(newState);
-    await supabase.from('jana_config').upsert({ key: 'status', value: { open: newState } });
+    await supabase.from('jana_config').upsert({ key: 'status_jana', value: { open: newState } });
     showToast(newState ? 'Loja aberta!' : 'Loja fechada!');
   };
 
@@ -450,9 +450,9 @@ export const StoreProvider = ({ children }) => {
       refreshData: () => window.refreshData && window.refreshData(),
       team, setTeam: updateTeam,
       currentUser, login, logout,
-      pixConfig, setPixConfig: updatePixConfig,
-      contactConfig, setContactConfig: updateContactConfig,
-      orderMethods, setOrderMethods: updateOrderMethods,
+      pixConfig, setPixConfig, updatePixConfig,
+      contactConfig, setContactConfig, updateContactConfig,
+      orderMethods, setOrderMethods, updateOrderMethods,
       categories, setCategories: updateCategories,
       products, setProducts: updateProducts,
       addProduct, editProduct, deleteProduct,

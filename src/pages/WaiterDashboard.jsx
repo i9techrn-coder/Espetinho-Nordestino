@@ -58,8 +58,8 @@ export default function WaiterDashboard() {
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-start">
             <div className="overflow-hidden">
-              <h1 className="text-lg md:text-2xl font-black text-slate-800 tracking-tighter uppercase italic truncate max-w-[200px] md:max-w-none">{currentUser?.name} • {currentUser?.role}</h1>
-              <p className="text-[8px] md:text-[10px] font-black opacity-30 uppercase tracking-widest leading-none">Painel de Operação</p>
+              <h1 className="text-lg md:text-2xl font-black text-slate-800 tracking-tighter uppercase italic truncate max-w-[200px] md:max-w-none">Espetinho <span className="text-red-600">Nordestino</span></h1>
+              <p className="text-[8px] md:text-[10px] font-black opacity-30 uppercase tracking-widest leading-none">{currentUser?.name} • {currentUser?.role}</p>
             </div>
             <button 
               onClick={handleLogout}
@@ -307,6 +307,7 @@ function OrderModal({ table, currentOrder, products, categories, onClose, onChec
 
             <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4 pb-10">
               {products.filter(p => p.category === selectedCategory && p.active)
+                .sort((a, b) => b.price - a.price)
                 .map(p => (
                 <button 
                   key={p.id} 
@@ -523,7 +524,7 @@ function ReceiptModal({ receipt, onClose }) {
       `%0A%0A*💰 Total: R$ ${receipt.total.toFixed(2)}*%0A%0A` +
       `💳 Pagamento: ${receipt.payment.method}%0A%0A` +
       `Siga-nos no Instagram para novidades:%0A` +
-      `https://www.instagram.com/espetinhonordestino/`;
+      `https://www.instagram.com/espetinho_nordestino_380/`;
     
     const cleanPhone = receipt.phone.replace(/\D/g, '');
     window.open(`https://wa.me/55${cleanPhone}?text=${shareText}`, '_blank');
@@ -572,7 +573,7 @@ function ReceiptModal({ receipt, onClose }) {
             </div>
 
             <div className="text-center border-t border-slate-50 pt-4">
-               <p className="text-[10px] font-black text-red-600 italic">@espetinhonordestino</p>
+               <p className="text-[10px] font-black text-red-600 italic">@espetinho_nordestino_380</p>
             </div>
           </div>
         </div>
