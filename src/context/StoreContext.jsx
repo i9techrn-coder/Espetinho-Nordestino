@@ -202,32 +202,32 @@ export const StoreProvider = ({ children }) => {
 
   const updatePixConfig = async (newPix) => {
     setPixConfig(newPix);
-    await supabase.from('jana_config').upsert({ key: 'pix_jana', value: newPix });
+    await supabase.from('jana_config').upsert({ key: 'pix_jana', value: newPix }, { onConflict: 'key' });
     showToast('Configuração PIX salva!');
   };
 
   const updateSchedule = async (newSch) => {
     setSchedule(newSch);
-    await supabase.from('jana_config').upsert({ key: 'schedule_jana', value: newSch });
+    await supabase.from('jana_config').upsert({ key: 'schedule_jana', value: newSch }, { onConflict: 'key' });
     showToast('Horários de funcionamento salvos!');
   };
 
   const updateContactConfig = async (newContact) => {
     setContactConfig(newContact);
-    await supabase.from('jana_config').upsert({ key: 'contact_jana', value: newContact });
+    await supabase.from('jana_config').upsert({ key: 'contact_jana', value: newContact }, { onConflict: 'key' });
     showToast('Contatos salvos com sucesso!');
   };
 
   const updateOrderMethods = async (newMethods) => {
     setOrderMethods(newMethods);
-    await supabase.from('jana_config').upsert({ key: 'methods_jana', value: newMethods });
+    await supabase.from('jana_config').upsert({ key: 'methods_jana', value: newMethods }, { onConflict: 'key' });
     showToast('Métodos de pedido atualizados!');
   };
 
   const toggleStore = async () => {
     const newState = !isStoreOpenManual;
     setIsStoreOpenManual(newState);
-    await supabase.from('jana_config').upsert({ key: 'status_jana', value: { open: newState } });
+    await supabase.from('jana_config').upsert({ key: 'status_jana', value: { open: newState } }, { onConflict: 'key' });
     showToast(newState ? 'Loja aberta!' : 'Loja fechada!');
   };
 
