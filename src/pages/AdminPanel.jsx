@@ -1141,11 +1141,11 @@ function AdminConfig() {
               <input 
                 className="w-full bg-slate-50 border-2 border-slate-100 p-5 rounded-2xl outline-none focus:border-red-600 font-bold" 
                 placeholder="Ex: 84999999999" 
-                maxLength={11}
+                maxLength={15}
                 value={contactConfig.phone} 
-                onChange={e => setContactConfig({ ...contactConfig, phone: e.target.value.replace(/\D/g, '').slice(0, 11) })} 
+                onChange={e => setContactConfig({ ...contactConfig, phone: e.target.value.replace(/\D/g, '').slice(0, 15) })} 
               />
-              <p className="text-[8px] font-bold opacity-30 mt-1 ml-2 uppercase italic">Apenas números (máx 11)</p>
+              <p className="text-[8px] font-bold opacity-30 mt-1 ml-2 uppercase italic">Apenas números (máx 15)</p>
             </div>
               <div className="space-y-3">
                 <label className="text-[10px] font-black uppercase opacity-20 tracking-[0.3em] block pl-2">Instagram (User ou Link)</label>

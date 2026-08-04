@@ -88,7 +88,7 @@ export default function CustomerMenu() {
   };
 
   const handlePhoneChange = (val) => {
-    const cleaned = val.replace(/\D/g, '').slice(0, 11);
+    const cleaned = val.replace(/\D/g, '').slice(0, 15);
     setFormData({...formData, phone: cleaned});
   };
 
