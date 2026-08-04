@@ -30,7 +30,7 @@ export default function AdminPanel() {
   const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('jana_sound') === 'true');
   const [isRefreshing, setIsRefreshing] = useState(false);
   // Using a shorter, more reliable sound
-  const audioRef = useRef(new Audio('https://www.soundjay.com/buttons/sounds/button-09.mp3'));
+  const audioRef = useRef(new Audio('/notification.mp3'));
   const prevOrdersCount = useRef(orders.length);
 
   useEffect(() => {
