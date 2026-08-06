@@ -39,6 +39,8 @@ export const StoreProvider = ({ children }) => {
 
   const mapOrderFromDb = (o) => ({
     ...o,
+    // Realtime payloads send numeric fields as strings — always parse to number
+    total: parseFloat(o.total) || 0,
     tableId: isNaN(o.table_id) ? o.table_id : parseInt(o.table_id),
     customerData: o.customer_data,
     waiterId: o.waiter_id,
@@ -336,10 +338,19 @@ export const StoreProvider = ({ children }) => {
     // Optimistic update
     setOrders(prev => prev.map(o => String(o.id) === String(orderId) ? { ...o, status: 'finalizado', paymentData: paymentDetails } : o));
     
-    const { error } = await supabase.from('jana_orders').update({ status: 'finalizado', payment_data: paymentDetails }).eq('id', orderId);
+    const { data, error } = await supabase
+      .from('jana_orders')
+      .update({ status: 'finalizado', payment_data: paymentDetails })
+      .eq('id', orderId)
+      .select()
+      .single();
+
     if (error) {
       console.error(error);
       showToast('Erro ao finalizar venda', 'error');
+    } else if (data) {
+      // Replace with server-confirmed record (ensures total is a number, not string)
+      setOrders(prev => prev.map(o => String(o.id) === String(data.id) ? mapOrderFromDb(data) : o));
     }
   };
 
@@ -366,11 +377,21 @@ export const StoreProvider = ({ children }) => {
       if (stockUpdates.length > 0) await Promise.all(stockUpdates);
     }
 
-    const { error } = await supabase.from('jana_orders').update({ status: newStatus }).eq('id', orderId);
+    const { data: updatedData, error } = await supabase
+      .from('jana_orders')
+      .update({ status: newStatus })
+      .eq('id', orderId)
+      .select()
+      .single();
+
     if (error) {
       console.error(error);
       showToast('Erro ao atualizar status', 'error');
     } else {
+      if (updatedData) {
+        // Replace with server-confirmed record (ensures total is a number, not string)
+        setOrders(prev => prev.map(o => String(o.id) === String(updatedData.id) ? mapOrderFromDb(updatedData) : o));
+      }
       showToast(newStatus === 'cancelado' ? 'Pedido cancelado' : 'Status atualizado');
     }
   };
